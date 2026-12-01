@@ -20,8 +20,8 @@ services:
 
   api:
     image: ghcr.io/${OWNER}/quizm9-api:${TAG:-latest}
-    ports:
-      - "3000:3000"
+    #ports:
+    #  - "3000:3000"
     environment:
       NODE_ENV: production
       DATABASE_URL: postgres://quizm9:${POSTGRES_PASSWORD}@postgres:5432/quizm9
@@ -35,12 +35,27 @@ services:
 
   client:
     image: ghcr.io/${OWNER}/quizm9-client:${TAG:-latest}
-    ports:
-      - "5173:5173"
+    #ports:
+    #  - "5173:5173"
     environment:
       API_URL: http://api:3000
     depends_on:
       - api
 
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - api
+      - client
+
 volumes:
   quizm9-pgdata:
+  caddy-data:
